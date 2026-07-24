@@ -32,6 +32,12 @@ export async function getDb(): Promise<any> {
     UNIQUE(flag_id, user_id)
   );`);
 
+  try {
+    db.run(
+      `ALTER TABLE flags ADD COLUMN rolloutPercentage INTEGER NOT NULL DEFAULT 0`,
+    );
+  } catch (e) {}
+
   saveDb();
   return db;
 }

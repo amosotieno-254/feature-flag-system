@@ -6,6 +6,7 @@ export interface Flag {
   description: string;
   enabled: boolean;
   created_at: string;
+  rolloutPercentage: number;
 }
 
 function toFlag(row: any): Flag {
@@ -103,4 +104,16 @@ export async function isUserTargeted(
     `SELECT 1 FROM targeting WHERE flag_id = ${flagId} AND user_id = '${userId}'`,
   );
   return result.length > 0 && result[0].values.length > 0;
+}
+
+export async function setRollout(
+  key: string,
+  percentage: number,
+): Promise<Flag | undefined> {
+  const db = await getDb();
+  db.run(
+    `UPDATE flags SET rolloutPercentage = ${percentage} WHERE key = '${key}'`,
+  );
+  saveDb();
+  return await getFlagByKey(key);
 }
