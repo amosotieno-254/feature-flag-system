@@ -16,3 +16,13 @@ export function isInRollout(
   const threshold = percentage * 100;
   return bucketNumber < threshold;
 }
+export function getBucket(flagKey: string, userId: string): number {
+  const input = `${flagKey}:${userId}`;
+  const hash = crypto.createHash("sha256").update(input).digest();
+  // first 8 bytes as unsigned 64-bit integer
+  let num = 0n;
+  for (let i = 0; i < 8; i++) {
+    num = (num << 8n) | BigInt(hash[i]);
+  }
+  return Number(num % 10000n); // bucket 0–9999
+}

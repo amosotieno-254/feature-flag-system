@@ -31,6 +31,14 @@ export async function getDb(): Promise<any> {
     FOREIGN KEY (flag_id) REFERENCES flags(id) ON DELETE CASCADE,
     UNIQUE(flag_id, user_id)
   );`);
+  db.run(`CREATE TABLE IF NOT EXISTS targeting (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    flag_id INTEGER NOT NULL,
+    environment TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    FOREIGN KEY (flag_id) REFERENCES flags(id) ON DELETE CASCADE,
+    UNIQUE(flag_id, environment, user_id)
+  );`);
 
   try {
     db.run(
