@@ -1,5 +1,4 @@
 import { getBucket } from "../src/logic/hashing";
-
 describe("Phase 3 – Consistent percentage rollout", () => {
   test("determinism: same user and flag always return same bucket", () => {
     const b1 = getBucket("checkout", "user123");
