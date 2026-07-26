@@ -16,27 +16,44 @@ export async function getDb(): Promise<any> {
     db = new SQL.Database();
   }
 
-  db.run(`CREATE TABLE IF NOT EXISTS flags (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    key TEXT UNIQUE NOT NULL,
-    description TEXT NOT NULL DEFAULT '',
-    enabled INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );`);
-
-  db.run(`CREATE TABLE IF NOT EXISTS targeting (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    flag_id INTEGER NOT NULL,
-    user_id TEXT NOT NULL,
-    FOREIGN KEY (flag_id) REFERENCES flags(id) ON DELETE CASCADE,
-    UNIQUE(flag_id, user_id)
-  );`);
-
-  try {
-    db.run(
-      `ALTER TABLE flags ADD COLUMN rolloutPercentage INTEGER NOT NULL DEFAULT 0`,
+  db.run(`
+    CREATE TABLE IF NOT EXISTS flags (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      key TEXT UNIQUE NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
-  } catch (e) {}
+
+    CREATE TABLE IF NOT EXISTS environments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      flag_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 0,
+      rollout_percentage INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (flag_id) REFERENCES flags(id) ON DELETE CASCADE,
+      UNIQUE(flag_id, name)
+    );
+
+    CREATE TABLE IF NOT EXISTS targeting (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      flag_id INTEGER NOT NULL,
+      environment TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      FOREIGN KEY (flag_id) REFERENCES flags(id) ON DELETE CASCADE,
+      UNIQUE(flag_id, environment, user_id)
+    );
+
+  CREATE TABLE IF NOT EXISTS audit_log (         
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TEXT NOT NULL DEFAULT (datetime('now')),
+    actor TEXT NOT NULL,
+    flag_key TEXT NOT NULL,
+    environment TEXT,
+    action TEXT NOT NULL,
+    previous_value TEXT,
+    new_value TEXT
+  );
+  `);
 
   saveDb();
   return db;

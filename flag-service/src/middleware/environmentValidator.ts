@@ -1,10 +1,14 @@
 import { Request, Response, NextFunction } from "express";
+import { ENVIRONMENTS } from "../config";
 
-// Phase 1 has no environments, so this is a pass-through
 export function environmentValidator(
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction,
 ) {
+  const env = (req.params.env as string) || (req.query.env as string);
+  if (env && !ENVIRONMENTS.includes(env)) {
+    return res.status(400).json({ error: `Invalid environment: ${env}` });
+  }
   next();
 }
